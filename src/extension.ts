@@ -325,6 +325,12 @@ async function assignTaskOwner(node?: TaskNode): Promise<void> {
     return;
   }
   const line = document.lineAt(task.line);
+  // Unsaved edits can move another task onto this line before the tree refreshes.
+  if (line.text !== task.lineText) {
+    void vscode.window.showWarningMessage("Task has moved; refreshing tasks.");
+    void refreshNow();
+    return;
+  }
   const formats = config.parserOptions().ownerFormats || ["braces", "parentheses", "at"];
   const fileTasks = tasksInSameFile(task.relativePath);
   const targetFormat =

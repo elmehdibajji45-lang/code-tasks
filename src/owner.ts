@@ -164,8 +164,8 @@ function removeOwnerFromLine(prefix: string, sep: string, tail: string): string 
   if (/^[:\-]/.test(tail)) {
     return prefix + tail;
   }
-  if (sep && /^\s/.test(tail)) {
-    return prefix + tail;
+  if (/^\s/.test(tail)) {
+    return prefix + sep.trimEnd() + tail;
   }
   return prefix + sep + tail;
 }

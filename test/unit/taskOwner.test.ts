@@ -70,6 +70,8 @@ describe("task owner assignment", () => {
     assert.equal(replaceTaskOwner("// TODO(Alice): fix", 3, "TODO", "", allFormats), "// TODO: fix");
     assert.equal(replaceTaskOwner("// TODO {Alice}: fix", 3, "TODO", "", allFormats), "// TODO: fix");
     assert.equal(replaceTaskOwner("// TODO {Alice} fix", 3, "TODO", "", allFormats), "// TODO fix");
+    assert.equal(replaceTaskOwner("// TODO: {Alice} fix", 3, "TODO", "", allFormats), "// TODO: fix");
+    assert.equal(replaceTaskOwner("// TODO - @Alice fix", 3, "TODO", "", allFormats), "// TODO - fix");
     assert.equal(replaceTaskOwner("// TODO @Alice", 3, "TODO", "", allFormats), "// TODO");
   });
 
