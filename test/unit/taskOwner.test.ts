@@ -86,19 +86,19 @@ describe("task owner assignment", () => {
   });
 
   it("rejects names that cannot round-trip through parseOwner for the target format", () => {
-    assert.equal(isValidOwnerForFormat("Kay Wells", "braces"), true);
-    assert.equal(isValidOwnerForFormat("Kay Wells", "parentheses"), false);
-    assert.equal(isValidOwnerForFormat("Kay Wells", "at"), false);
+    assert.equal(isValidOwnerForFormat("Jane Doe", "braces"), true);
+    assert.equal(isValidOwnerForFormat("Jane Doe", "parentheses"), false);
+    assert.equal(isValidOwnerForFormat("Jane Doe", "at"), false);
     assert.equal(isValidOwnerForFormat("O'Brien", "braces"), false);
     assert.equal(isValidOwnerForFormat("José", "braces"), false);
 
-    assert.equal(replaceTaskOwner("// TODO @Alice: fix", 3, "TODO", "Kay Wells", allFormats), null);
-    assert.equal(replaceTaskOwner("// TODO(Alice): fix", 3, "TODO", "Kay Wells", allFormats), null);
+    assert.equal(replaceTaskOwner("// TODO @Alice: fix", 3, "TODO", "Jane Doe", allFormats), null);
+    assert.equal(replaceTaskOwner("// TODO(Alice): fix", 3, "TODO", "Jane Doe", allFormats), null);
     assert.equal(replaceTaskOwner("// TODO: fix", 3, "TODO", "O'Brien", allFormats, "braces"), null);
     assert.equal(replaceTaskOwner("// TODO: fix", 3, "TODO", "José", allFormats, "braces"), null);
     assert.equal(
-      replaceTaskOwner("// TODO: fix", 3, "TODO", "Kay Wells", allFormats, "braces"),
-      "// TODO {Kay Wells}: fix"
+      replaceTaskOwner("// TODO: fix", 3, "TODO", "Jane Doe", allFormats, "braces"),
+      "// TODO {Jane Doe}: fix"
     );
   });
 });
