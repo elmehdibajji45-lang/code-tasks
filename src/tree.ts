@@ -5,7 +5,7 @@ import { addHidden, HiddenEntry, withoutHidden } from "./hidden";
 import { formatLabel } from "./parser";
 import { GroupBy, TaskItem } from "./model";
 import { WorkspaceState } from "./state";
-import { buildTree, compareTasks, ModelNode } from "./treeModel";
+import { buildParentMap, buildTree, compareTasks, findTaskNode, ModelNode } from "./treeModel";
 
 export type TaskNode = ModelNode<TaskItem>;
 
@@ -14,6 +14,8 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
   readonly onDidChangeTreeData = this.changed.event;
   private items: TaskItem[] = [];
   private base: string | undefined;
+  private rootNodes: TaskNode[] = [];
+  private parents: Map<string, TaskNode | undefined> = new Map();
 
   constructor(private readonly state: WorkspaceState) {}
 
@@ -104,7 +106,23 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
   }
 
   getChildren(node?: TaskNode): TaskNode[] {
-    return node ? node.children : buildTree(this.visibleItems(), this.groupBy(), rootName());
+    if (node) {
+      return node.children;
+    }
+    this.rootNodes = buildTree(this.visibleItems(), this.groupBy(), rootName());
+    this.parents = buildParentMap(this.rootNodes);
+    return this.rootNodes;
+  }
+
+  getParent(node: TaskNode): TaskNode | undefined {
+    return this.parents.get(node.id);
+  }
+
+  findTaskNodeAt(relativePath: string, line: number): TaskNode | undefined {
+    if (this.rootNodes.length === 0) {
+      this.getChildren();
+    }
+    return findTaskNode(this.rootNodes, relativePath, line);
   }
 }
 

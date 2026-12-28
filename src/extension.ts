@@ -17,6 +17,7 @@ let highlighter: Highlighter;
 let statusBar: vscode.StatusBarItem;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let scanSource: vscode.CancellationTokenSource | undefined;
+let lastRevealedId: string | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   provider = new TaskTreeProvider(new WorkspaceState(context.workspaceState));
@@ -59,8 +60,10 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidSaveTextDocument(scheduleRefresh),
     vscode.workspace.onDidChangeTextDocument(onDocumentChanged),
     vscode.window.onDidChangeActiveTextEditor(onActiveEditorChanged),
+    vscode.window.onDidChangeTextEditorSelection(onEditorSelectionChanged),
     vscode.window.onDidChangeVisibleTextEditors(onVisibleEditorsChanged),
-    vscode.workspace.onDidChangeConfiguration(onConfigurationChanged)
+    vscode.workspace.onDidChangeConfiguration(onConfigurationChanged),
+    view.onDidChangeVisibility(onViewVisibilityChanged)
   );
 
   highlighter.applyAll();
@@ -117,9 +120,39 @@ function onDocumentChanged(event: vscode.TextDocumentChangeEvent): void {
 
 function onActiveEditorChanged(): void {
   highlighter.schedule();
+  revealActiveTask();
   if (config.scope() !== "workspace") {
     scheduleRefresh();
   }
+}
+
+function onEditorSelectionChanged(): void {
+  revealActiveTask();
+}
+
+function onViewVisibilityChanged(event: vscode.TreeViewVisibilityChangeEvent): void {
+  if (event.visible) {
+    lastRevealedId = undefined;
+    revealActiveTask();
+  }
+}
+
+function revealActiveTask(): void {
+  if (!view.visible || !config.followCursor()) {
+    return;
+  }
+  const editor = vscode.window.activeTextEditor;
+  if (!editor) {
+    return;
+  }
+  const relativePath = relativePathOf(editor.document.uri);
+  const line = editor.selection.active.line;
+  const node = provider.findTaskNodeAt(relativePath, line);
+  if (!node || node.id === lastRevealedId) {
+    return;
+  }
+  lastRevealedId = node.id;
+  void view.reveal(node, { select: true, focus: false });
 }
 
 function onVisibleEditorsChanged(): void {
