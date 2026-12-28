@@ -31,6 +31,17 @@ function tempFile(name, text) {
   return file;
 }
 
+async function waitForSelection(api, fragment) {
+  const deadline = Date.now() + 2000;
+  while (Date.now() < deadline) {
+    if (api.selectedTaskIds().some(function matches(id) { return id.includes(fragment); })) {
+      return true;
+    }
+    await new Promise(function wait(resolve) { setTimeout(resolve, 50); });
+  }
+  return false;
+}
+
 describe("extension", function () {
   before(async function () {
     await vscode.extensions.getExtension("bencoden.code-tasks").activate();
@@ -121,12 +132,10 @@ describe("extension", function () {
     await vscode.commands.executeCommand("codeTasks.tree.focus");
     const file = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "a.js");
     await vscode.window.showTextDocument(file, { selection: new vscode.Range(0, 0, 0, 0) });
-    await new Promise(function wait(resolve) { setTimeout(resolve, 150); });
-    assert.ok(api.selectedTaskIds().some(function hasFirst(id) { return id.includes("a.js|0|"); }));
+    assert.ok(await waitForSelection(api, "a.js|0|"));
 
     const editor = vscode.window.activeTextEditor;
     editor.selection = new vscode.Selection(2, 0, 2, 0);
-    await new Promise(function wait(resolve) { setTimeout(resolve, 150); });
-    assert.ok(api.selectedTaskIds().some(function hasThird(id) { return id.includes("a.js|2|"); }));
+    assert.ok(await waitForSelection(api, "a.js|2|"));
   });
 });
