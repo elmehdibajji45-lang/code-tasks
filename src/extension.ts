@@ -8,7 +8,13 @@ import { markNewTasks } from "./branchMarker";
 import { chooseMyNames, showFilterMenu, toggleBranchOnly, toggleMyTasks } from "./filterMenu";
 import { Highlighter } from "./highlighter";
 import { TaskItem } from "./model";
-import { collectOwnerNames, inferFileOwnerFormat, replaceTaskOwner } from "./owner";
+import {
+  collectOwnerNames,
+  detectOwnerFormat,
+  inferFileOwnerFormat,
+  isValidOwnerForFormat,
+  replaceTaskOwner,
+} from "./owner";
 import { formatTasksAsLinks, formatTasksAsMarkdown } from "./taskFormat";
 import { replaceTaskTag } from "./taskTag";
 
@@ -321,8 +327,16 @@ async function assignTaskOwner(node?: TaskNode): Promise<void> {
   const line = document.lineAt(task.line);
   const formats = config.parserOptions().ownerFormats || ["braces", "parentheses", "at"];
   const fileTasks = tasksInSameFile(task.relativePath);
-  const preferredFormat = inferFileOwnerFormat(fileTasks, formats);
-  const updated = replaceTaskOwner(line.text, task.column, task.tag, nextOwner, formats, preferredFormat);
+  const targetFormat =
+    (task.owner ? detectOwnerFormat(task.after, formats) : null) ??
+    inferFileOwnerFormat(fileTasks, formats);
+  if (nextOwner && !isValidOwnerForFormat(nextOwner, targetFormat)) {
+    void vscode.window.showWarningMessage(
+      `Owner "${nextOwner}" cannot be represented in ${targetFormat} format.`
+    );
+    return;
+  }
+  const updated = replaceTaskOwner(line.text, task.column, task.tag, nextOwner, formats, targetFormat);
   if (updated === null) {
     void vscode.window.showWarningMessage("Task has moved; refreshing tasks.");
     void refreshNow();
@@ -388,7 +402,8 @@ async function pickOwnerName(currentOwner: string): Promise<string | undefined> 
       value: currentOwner,
       placeHolder: "e.g. Alice",
     });
-    return typed === undefined ? undefined : typed.trim();
+    const trimmed = typed === undefined ? "" : typed.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
   }
   return picked.ownerValue;
 }

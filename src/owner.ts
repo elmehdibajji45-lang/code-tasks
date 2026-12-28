@@ -73,6 +73,15 @@ export function formatOwnerToken(owner: string, format: OwnerFormat): string {
   return "{" + owner + "}";
 }
 
+export function isValidOwnerForFormat(owner: string, format: OwnerFormat): boolean {
+  const trimmed = owner.trim();
+  if (!trimmed) {
+    return false;
+  }
+  const parsed = parseOwner(formatOwnerToken(trimmed, format) + " x", [format]);
+  return parsed.owner === trimmed;
+}
+
 export function collectOwnerNames(existingOwners: string[], myNames: string[]): string[] {
   const byKey = new Map<string, string>();
   for (const raw of existingOwners.concat(myNames)) {
@@ -127,6 +136,9 @@ export function replaceTaskOwner(
     if (ownerMatch !== null) {
       const tail = afterSep.slice(ownerMatch[0].length);
       if (trimmedOwner) {
+        if (!isValidOwnerForFormat(trimmedOwner, format)) {
+          return null;
+        }
         return prefix + sep + formatOwnerToken(trimmedOwner, format) + tail;
       }
       return removeOwnerFromLine(prefix, sep, tail);
@@ -137,6 +149,9 @@ export function replaceTaskOwner(
     return lineText;
   }
   const targetFormat = preferredFormat ?? (formats.length > 0 ? formats[0] : "braces");
+  if (!isValidOwnerForFormat(trimmedOwner, targetFormat)) {
+    return null;
+  }
   const token = formatOwnerToken(trimmedOwner, targetFormat);
   const insertion = targetFormat === "parentheses" && !tag.endsWith("]") ? token : " " + token;
   return prefix + insertion + rest;
