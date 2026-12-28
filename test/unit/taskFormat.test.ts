@@ -25,7 +25,7 @@ describe("task formatting", () => {
         relativePath: "README.md",
         line: 2,
       }),
-      "- [x] **[x]**: shipped (`README.md:3`)"
+      "- [x] shipped (`README.md:3`)"
     );
   });
 

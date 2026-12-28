@@ -183,9 +183,13 @@ async function hideNodes(node?: TaskNode, selected?: TaskNode[]): Promise<void> 
 
 function unhideAll(): Promise<void> { return provider.unhideAll(); }
 
+function toTaskItem(node: TaskNode): TaskItem[] {
+  return node.kind === "task" && node.task ? [node.task] : [];
+}
+
 function selectedTasks(node?: TaskNode, selected?: TaskNode[]): TaskItem[] {
   const nodes = selected && selected.length > 0 ? selected : node ? [node] : [];
-  return nodes.flatMap((n) => (n.kind === "task" && n.task ? [n.task] : []));
+  return nodes.flatMap(toTaskItem);
 }
 
 async function copyTaskLink(node?: TaskNode, selected?: TaskNode[]): Promise<void> {
