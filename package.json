@@ -105,7 +105,6 @@
         "icon": "$(export)"
       },
       {
-<<<<<<< HEAD
         "command": "codeTasks.copyLink",
         "title": "Copy Path & Line",
         "category": "Code Tasks",
@@ -116,12 +115,12 @@
         "title": "Copy as Markdown",
         "category": "Code Tasks",
         "icon": "$(markdown)"
-=======
+      },
+      {
         "command": "codeTasks.changeTag",
         "title": "Change Tag...",
         "category": "Code Tasks",
         "icon": "$(tag)"
->>>>>>> d0e00ba (feat: allow changing the tag of a task from the tree context menu)
       },
       {
         "command": "codeTasks.groupByOwner",
@@ -239,7 +238,6 @@
           "group": "1_hide@1"
         },
         {
-<<<<<<< HEAD
           "command": "codeTasks.copyLink",
           "when": "view == codeTasks.tree && viewItem == task",
           "group": "2_copy@1"
@@ -248,11 +246,11 @@
           "command": "codeTasks.copyMarkdown",
           "when": "view == codeTasks.tree && viewItem == task",
           "group": "2_copy@2"
-=======
+        },
+        {
           "command": "codeTasks.changeTag",
           "when": "view == codeTasks.tree && viewItem == task",
           "group": "2_edit@1"
->>>>>>> d0e00ba (feat: allow changing the tag of a task from the tree context menu)
         }
       ],
       "commandPalette": [
@@ -261,15 +259,15 @@
           "when": "false"
         },
         {
-<<<<<<< HEAD
           "command": "codeTasks.copyLink",
           "when": "false"
         },
         {
           "command": "codeTasks.copyMarkdown",
-=======
+          "when": "false"
+        },
+        {
           "command": "codeTasks.changeTag",
->>>>>>> d0e00ba (feat: allow changing the tag of a task from the tree context menu)
           "when": "false"
         }
       ]
