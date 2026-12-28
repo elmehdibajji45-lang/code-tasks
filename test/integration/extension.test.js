@@ -27,7 +27,7 @@ async function changeTag(uri, line) {
 
 async function assignOwner(uri, line, lineText) {
   const original = vscode.window.showQuickPick;
-  vscode.window.showQuickPick = async function pick() { return { action: "pick", ownerValue: "Bob" }; };
+  vscode.window.showQuickPick = async function pick() { return { action: "pick", ownerValue: "OwnerB" }; };
   try {
     const task = { tag: "TODO", owner: "", after: "", uri: uri, line: line, column: 3, lineText: lineText };
     await vscode.commands.executeCommand("codeTasks.assignOwner", { kind: "task", task: task });
@@ -103,7 +103,7 @@ describe("extension", function () {
   });
 
   it("copies several tasks", async function () {
-    const node = { kind: "task", task: { tag: "TODO", message: "msg", owner: "Al", relativePath: "a.js", line: 0 } };
+    const node = { kind: "task", task: { tag: "TODO", message: "msg", owner: "OwnerA", relativePath: "a.js", line: 0 } };
     await vscode.commands.executeCommand("codeTasks.copyLink", node, [node, node]);
     assert.strictEqual(await vscode.env.clipboard.readText(), "a.js:1\na.js:1");
   });
@@ -134,7 +134,7 @@ describe("extension", function () {
   it("assigns an owner and saves a file that had no other edits", async function () {
     const file = tempFile("owner.js", "// TODO x\n");
     await assignOwner(vscode.Uri.file(file), 0, "// TODO x");
-    assert.strictEqual(fs.readFileSync(file, "utf8"), "// TODO {Bob} x\n");
+    assert.strictEqual(fs.readFileSync(file, "utf8"), "// TODO {OwnerB} x\n");
   });
 
   it("does not assign an owner to a different task that moved onto the line", async function () {

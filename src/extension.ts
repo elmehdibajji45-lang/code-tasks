@@ -406,7 +406,7 @@ async function pickOwnerName(currentOwner: string): Promise<string | undefined> 
     const typed = await vscode.window.showInputBox({
       prompt: "Owner name",
       value: currentOwner,
-      placeHolder: "e.g. Alice",
+      placeHolder: "e.g. OwnerA",
     });
     const trimmed = typed === undefined ? "" : typed.trim();
     return trimmed.length > 0 ? trimmed : undefined;
