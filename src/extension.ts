@@ -9,6 +9,7 @@ import { chooseMyNames, showFilterMenu, toggleBranchOnly, toggleMyTasks } from "
 import { Highlighter } from "./highlighter";
 import { TaskItem } from "./model";
 import { formatTasksAsLinks, formatTasksAsMarkdown } from "./taskFormat";
+import { replaceTaskTag } from "./taskTag";
 
 let provider: TaskTreeProvider;
 let view: vscode.TreeView<TaskNode>;
@@ -45,7 +46,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("codeTasks.previous", goPrevious),
     vscode.commands.registerCommand("codeTasks.export", exportTasks),
     vscode.commands.registerCommand("codeTasks.copyLink", copyTaskLink),
-    vscode.commands.registerCommand("codeTasks.copyMarkdown", copyTaskMarkdown)
+    vscode.commands.registerCommand("codeTasks.copyMarkdown", copyTaskMarkdown),
+    vscode.commands.registerCommand("codeTasks.changeTag", changeTaskTag)
   );
 
   const watcher = vscode.workspace.createFileSystemWatcher("**/*");
@@ -202,6 +204,36 @@ async function copyTaskMarkdown(node?: TaskNode, selected?: TaskNode[]): Promise
   const tasks = selectedTasks(node, selected);
   if (tasks.length === 0) return;
   await vscode.env.clipboard.writeText(formatTasksAsMarkdown(tasks));
+}
+
+async function changeTaskTag(node?: TaskNode): Promise<void> {
+  if (!node || node.kind !== "task" || !node.task) {
+    return;
+  }
+  const task = node.task;
+  const choices = config.parserOptions().tags.filter((tag) => tag.toLowerCase() !== task.tag.toLowerCase());
+  if (choices.length === 0) {
+    return;
+  }
+  const picked = await vscode.window.showQuickPick(choices, {
+    placeHolder: `Change tag from ${task.tag} to...`,
+  });
+  if (!picked) {
+    return;
+  }
+  const document = await vscode.workspace.openTextDocument(task.uri);
+  const line = document.lineAt(task.line);
+  const updated = replaceTaskTag(line.text, task.column, task.tag, picked);
+  if (updated === null) {
+    void vscode.window.showWarningMessage("Task tag has moved; refreshing tasks.");
+    void refreshNow();
+    return;
+  }
+  const edit = new vscode.WorkspaceEdit();
+  edit.replace(task.uri, line.range, updated);
+  await vscode.workspace.applyEdit(edit);
+  await document.save();
+  void refreshNow();
 }
 
 function clearFilter(): Promise<void> { return provider.setFilter(emptyFilter()); }
