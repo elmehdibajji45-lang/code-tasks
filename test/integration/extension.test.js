@@ -115,4 +115,18 @@ describe("extension", function () {
       await vscode.commands.executeCommand("codeTasks." + name);
     }
   });
+
+  it("highlights the matching task as the cursor moves", async function () {
+    const api = await vscode.extensions.getExtension("bencoden.code-tasks").activate();
+    await vscode.commands.executeCommand("codeTasks.tree.focus");
+    const file = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, "a.js");
+    await vscode.window.showTextDocument(file, { selection: new vscode.Range(0, 0, 0, 0) });
+    await new Promise(function wait(resolve) { setTimeout(resolve, 150); });
+    assert.ok(api.selectedTaskIds().some(function hasFirst(id) { return id.includes("a.js|0|"); }));
+
+    const editor = vscode.window.activeTextEditor;
+    editor.selection = new vscode.Selection(2, 0, 2, 0);
+    await new Promise(function wait(resolve) { setTimeout(resolve, 150); });
+    assert.ok(api.selectedTaskIds().some(function hasThird(id) { return id.includes("a.js|2|"); }));
+  });
 });

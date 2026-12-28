@@ -19,10 +19,16 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
 
   constructor(private readonly state: WorkspaceState) {}
 
+  private fireChanged(): void {
+    this.rootNodes = [];
+    this.parents.clear();
+    this.changed.fire();
+  }
+
   setItems(items: TaskItem[], base: string | undefined): void {
     this.items = items;
     this.base = base;
-    this.changed.fire();
+    this.fireChanged();
   }
 
   // Every task except those in hidden folders and files.
@@ -55,12 +61,12 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
       }
     }
     await this.state.setHidden(addHidden(this.state.hidden(), added));
-    this.changed.fire();
+    this.fireChanged();
   }
 
   async unhideAll(): Promise<void> {
     await this.state.setHidden([]);
-    this.changed.fire();
+    this.fireChanged();
   }
 
   visibleItems(): TaskItem[] {
@@ -73,7 +79,7 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
 
   async setFilter(filter: TaskFilter): Promise<void> {
     await this.state.setFilter(filter);
-    this.changed.fire();
+    this.fireChanged();
   }
 
   // Shown above the tree while a filter is active or something is hidden.
@@ -95,7 +101,7 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
 
   async setGroupBy(value: GroupBy | undefined): Promise<void> {
     await this.state.setGroupBy(value);
-    this.changed.fire();
+    this.fireChanged();
   }
 
   getTreeItem(node: TaskNode): vscode.TreeItem {
