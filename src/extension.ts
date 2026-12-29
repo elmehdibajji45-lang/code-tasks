@@ -58,6 +58,7 @@ export function activate(context: vscode.ExtensionContext): { selectedTaskIds: (
     vscode.commands.registerCommand("codeTasks.filter", promptFilter),
     vscode.commands.registerCommand("codeTasks.clearFilter", clearFilter),
     vscode.commands.registerCommand("codeTasks.hide", hideNodes),
+    vscode.commands.registerCommand("codeTasks.hideFile", hideNodes),
     vscode.commands.registerCommand("codeTasks.unhide", unhideSelected),
     vscode.commands.registerCommand("codeTasks.unhideAll", unhideAll),
     vscode.commands.registerCommand("codeTasks.next", goNext),

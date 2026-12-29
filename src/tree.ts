@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import * as config from "./config";
 import { applyFilter, describeFilter, isFiltered, TaskFilter } from "./filter";
-import { addHidden, HiddenEntry, removeHidden, withoutHidden } from "./hidden";
+import { addHidden, hiddenEntriesForNodes, HiddenEntry, removeHidden, withoutHidden } from "./hidden";
 import { formatLabel } from "./parser";
 import { GroupBy, TaskItem } from "./model";
 import { WorkspaceState } from "./state";
@@ -70,13 +70,7 @@ export class TaskTreeProvider implements vscode.TreeDataProvider<TaskNode> {
   }
 
   async hide(nodes: TaskNode[]): Promise<void> {
-    const added: HiddenEntry[] = [];
-    for (const node of nodes) {
-      if (node.kind === "folder" || node.kind === "file") {
-        added.push({ kind: node.kind, path: node.path });
-      }
-    }
-    await this.state.setHidden(addHidden(this.state.hidden(), added));
+    await this.state.setHidden(addHidden(this.state.hidden(), hiddenEntriesForNodes(nodes)));
     this.fireChanged();
   }
 

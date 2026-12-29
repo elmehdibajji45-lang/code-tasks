@@ -6,6 +6,24 @@ export interface HiddenEntry {
   path: string;  // an empty folder path means files directly in the workspace folder
 }
 
+export interface HideableNode {
+  kind: string;
+  path: string;
+  task?: { relativePath: string };
+}
+
+export function hiddenEntriesForNodes(nodes: readonly HideableNode[]): HiddenEntry[] {
+  const added: HiddenEntry[] = [];
+  for (const node of nodes) {
+    if (node.kind === "folder" || node.kind === "file") {
+      added.push({ kind: node.kind, path: node.path });
+    } else if (node.kind === "task" && node.task) {
+      added.push({ kind: "file", path: node.task.relativePath });
+    }
+  }
+  return added;
+}
+
 export function isHidden(task: TaskRecord, hidden: HiddenEntry[]): boolean {
   for (const entry of hidden) {
     if (entry.kind === "file" ? task.relativePath === entry.path : isInFolder(task.relativePath, entry.path)) {

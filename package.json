@@ -164,6 +164,12 @@
         "icon": "$(eye-closed)"
       },
       {
+        "command": "codeTasks.hideFile",
+        "title": "Hide File",
+        "category": "Code Tasks",
+        "icon": "$(eye-closed)"
+      },
+      {
         "command": "codeTasks.unhide",
         "title": "Unhide...",
         "category": "Code Tasks",
@@ -277,6 +283,16 @@
           "group": "1_hide@1"
         },
         {
+          "command": "codeTasks.hideFile",
+          "when": "view == codeTasks.tree && viewItem == task",
+          "group": "inline"
+        },
+        {
+          "command": "codeTasks.hideFile",
+          "when": "view == codeTasks.tree && viewItem == task",
+          "group": "1_hide@1"
+        },
+        {
           "command": "codeTasks.copyLink",
           "when": "view == codeTasks.tree && viewItem == task",
           "group": "2_copy@1"
@@ -300,6 +316,10 @@
       "commandPalette": [
         {
           "command": "codeTasks.hide",
+          "when": "false"
+        },
+        {
+          "command": "codeTasks.hideFile",
           "when": "false"
         },
         {
